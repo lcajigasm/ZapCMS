@@ -1,0 +1,70 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Archivo Artisan - Interfaz de línea de comandos de Laravel para ZapCMS
+ * 
+ * Este archivo es el punto de entrada principal para la interfaz de línea de comandos
+ * de Laravel (Artisan). Permite ejecutar comandos personalizados y del framework
+ * desde la terminal para tareas de administración, mantenimiento y desarrollo.
+ * 
+ * Funcionalidades principales:
+ * - Punto de entrada para todos los comandos Artisan
+ * - Inicialización del entorno de aplicación Laravel
+ * - Autoloader de Composer para dependencias
+ * - Bootstrap de la aplicación para CLI
+ * - Manejo de argumentos de línea de comandos
+ * - Procesamiento y ejecución de comandos
+ * 
+ * Características técnicas:
+ * - Shebang para ejecución directa en sistemas Unix
+ * - Medición de tiempo de inicio para métricas
+ * - Carga automática de dependencias con Composer
+ * - Bootstrap completo de la aplicación Laravel
+ * - Procesamiento de argumentos con Symfony Console
+ * - Código de salida apropiado para scripts
+ * 
+ * Comandos disponibles incluyen:
+ * - Comandos nativos de Laravel (migrate, cache:clear, etc.)
+ * - Comandos personalizados del CMS (api:rebuild-docs)
+ * - Comandos de mantenimiento y desarrollo
+ * - Generadores de código (make:controller, etc.)
+ * - Tareas de base de datos y migraciones
+ * - Comandos de optimización y caché
+ * 
+ * Uso típico:
+ * - php artisan migrate: Ejecutar migraciones de base de datos
+ * - php artisan cache:clear: Limpiar caché de la aplicación
+ * - php artisan api:rebuild-docs: Reconstruir documentación API
+ * - php artisan serve: Iniciar servidor de desarrollo
+ * 
+ * Casos de uso:
+ * - Mantenimiento y administración del CMS
+ * - Desarrollo y debugging de la aplicación
+ * - Despliegue y configuración del sistema
+ * - Tareas automatizadas y scripts de mantenimiento
+ * - Generación de documentación y assets
+ * 
+ * @package Laravel
+ * @author Luis Cajigas
+ * @version 1.0
+ */
+
+use Illuminate\Foundation\Application;
+use Symfony\Component\Console\Input\ArgvInput;
+
+// Marcar el tiempo de inicio para métricas de rendimiento
+define('LARAVEL_START', microtime(true));
+
+// Registrar el autoloader de Composer para cargar todas las dependencias
+require __DIR__.'/vendor/autoload.php';
+
+// Bootstrap de Laravel y manejo del comando solicitado
+/** @var Application $app */
+$app = require_once __DIR__.'/bootstrap/app.php';
+
+// Procesar argumentos de línea de comandos y ejecutar el comando
+$status = $app->handleCommand(new ArgvInput);
+
+// Salir con el código de estado apropiado para scripts y CI/CD
+exit($status);

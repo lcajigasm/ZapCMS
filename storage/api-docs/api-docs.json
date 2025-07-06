@@ -1,0 +1,1374 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "ZapCMS API Documentation",
+        "description": "API REST completa para el sistema de gestión de contenidos ZapCMS. Proporciona endpoints para gestionar posts, comentarios, categorías, usuarios y configuraciones del blog con autenticación y autorización robustas.",
+        "contact": {
+            "name": "Luis Cajigas - Desarrollador ZapCMS",
+            "url": "https://github.com/luiscajigas/zapcms",
+            "email": "support@zapcms.com"
+        },
+        "license": {
+            "name": "MIT",
+            "url": "https://opensource.org/licenses/MIT"
+        },
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/api/v1",
+            "description": "Servidor API v1 - Producción"
+        },
+        {
+            "url": "http://localhost:8000/api/v1",
+            "description": "Servidor API v1 - Desarrollo Local"
+        }
+    ],
+    "paths": {
+        "/api/v1/posts/{post}/comments": {
+            "get": {
+                "tags": [
+                    "Comments"
+                ],
+                "summary": "Listar comentarios para un post específico",
+                "description": "Recupera una lista paginada de comentarios asociados con un ID de post dado.",
+                "operationId": "getPostComments",
+                "parameters": [
+                    {
+                        "name": "post",
+                        "in": "path",
+                        "description": "ID del post",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Número de página para paginación",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Recuperación exitosa de comentarios",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommentCollection"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Post no encontrado"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Comments"
+                ],
+                "summary": "Añadir un comentario a un post",
+                "description": "Crea un nuevo comentario asociado con un post específico por el usuario autenticado.",
+                "operationId": "storePostComment",
+                "parameters": [
+                    {
+                        "name": "post",
+                        "in": "path",
+                        "description": "ID del post a comentar",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "Datos del comentario",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreCommentRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Comentario creado exitosamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommentResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "404": {
+                        "description": "Post no encontrado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/comments/{comment}": {
+            "get": {
+                "tags": [
+                    "Comments"
+                ],
+                "summary": "Obtener un comentario específico",
+                "description": "Recupera detalles de un comentario específico por su ID.",
+                "operationId": "getCommentById",
+                "parameters": [
+                    {
+                        "name": "comment",
+                        "in": "path",
+                        "description": "ID del comentario",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operación exitosa",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommentResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Comentario no encontrado"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Comments"
+                ],
+                "summary": "Actualizar un comentario",
+                "description": "Actualiza un comentario específico perteneciente al usuario autenticado. **Requiere definición de ruta.**",
+                "operationId": "updateComment",
+                "parameters": [
+                    {
+                        "name": "comment",
+                        "in": "path",
+                        "description": "ID del comentario a actualizar",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "Datos actualizados del comentario",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "content"
+                                ],
+                                "properties": {
+                                    "content": {
+                                        "type": "string",
+                                        "maxLength": 1000,
+                                        "minLength": 3,
+                                        "example": "Contenido actualizado del comentario"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Comentario actualizado exitosamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommentResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Prohibido (no es propietario)"
+                    },
+                    "404": {
+                        "description": "Comentario no encontrado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    },
+                    "501": {
+                        "description": "No implementado (Ruta/Lógica pendiente)"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Comments"
+                ],
+                "summary": "Eliminar un comentario",
+                "description": "Elimina un comentario específico perteneciente al usuario autenticado. **Requiere definición de ruta.**",
+                "operationId": "deleteComment",
+                "parameters": [
+                    {
+                        "name": "comment",
+                        "in": "path",
+                        "description": "ID del comentario a eliminar",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Comentario eliminado exitosamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Prohibido (no es propietario)"
+                    },
+                    "404": {
+                        "description": "Comentario no encontrado"
+                    },
+                    "501": {
+                        "description": "No implementado (Ruta/Lógica pendiente)"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/posts": {
+            "get": {
+                "tags": [
+                    "Posts"
+                ],
+                "summary": "Obtener listado paginado de posts del blog",
+                "description": "Recupera un listado paginado de todos los posts publicados en el blog con metadatos de paginación",
+                "operationId": "listPosts",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Número de página para paginación",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Número de posts por página (máximo 100)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista de posts obtenida correctamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "title": {
+                                                        "type": "string",
+                                                        "example": "Mi primer post en ZapCMS"
+                                                    },
+                                                    "slug": {
+                                                        "type": "string",
+                                                        "example": "mi-primer-post-zapcms"
+                                                    },
+                                                    "content": {
+                                                        "type": "string",
+                                                        "example": "Contenido del post..."
+                                                    },
+                                                    "published_at": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2024-01-15T10:30:00Z"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "meta": {
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "example": 50
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "example": 15
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "example": 4
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autorizado - Token de autenticación inválido o faltante",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unauthenticated"
+                                        },
+                                        "error": {
+                                            "type": "string",
+                                            "example": "Token de autenticación requerido"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Posts"
+                ],
+                "summary": "Crear un nuevo post",
+                "description": "Almacena un nuevo post creado por el usuario autenticado.",
+                "operationId": "storePost",
+                "requestBody": {
+                    "description": "Datos del post",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Título del Nuevo Post"
+                                    },
+                                    "content": {
+                                        "type": "string",
+                                        "example": "Contenido del post aquí..."
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Post creado exitosamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "title": {
+                                            "type": "string",
+                                            "example": "Entendiendo los Recursos de Laravel"
+                                        },
+                                        "body": {
+                                            "type": "string",
+                                            "example": "El contenido principal del post..."
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-01-01T12:00:00Z"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-01-02T15:30:00Z"
+                                        },
+                                        "comments": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "content": {
+                                                        "type": "string"
+                                                    },
+                                                    "user": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            },
+                                            "nullable": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/posts/{post}": {
+            "get": {
+                "tags": [
+                    "Posts"
+                ],
+                "summary": "Obtener un post específico",
+                "description": "Recupera detalles de un post específico por su ID.",
+                "operationId": "showPost",
+                "parameters": [
+                    {
+                        "name": "post",
+                        "in": "path",
+                        "description": "ID del post",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operación exitosa",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "title": {
+                                            "type": "string",
+                                            "example": "Título del Post"
+                                        },
+                                        "body": {
+                                            "type": "string",
+                                            "example": "Contenido del post..."
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Post no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Posts"
+                ],
+                "summary": "Actualizar un post existente",
+                "description": "Actualiza un post específico perteneciente al usuario autenticado.",
+                "operationId": "updatePost",
+                "parameters": [
+                    {
+                        "name": "post",
+                        "in": "path",
+                        "description": "ID del post a actualizar",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "Datos actualizados del post",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Título del Post Actualizado"
+                                    },
+                                    "body": {
+                                        "type": "string",
+                                        "example": "Contenido actualizado del post..."
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Post actualizado exitosamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "title": {
+                                            "type": "string",
+                                            "example": "Título Actualizado"
+                                        },
+                                        "body": {
+                                            "type": "string",
+                                            "example": "Contenido actualizado..."
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-01-01T12:00:00Z"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-01-03T18:00:00Z"
+                                        },
+                                        "comments": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "content": {
+                                                        "type": "string"
+                                                    },
+                                                    "user": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            },
+                                            "nullable": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Prohibido (no es propietario)"
+                    },
+                    "404": {
+                        "description": "Post no encontrado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Posts"
+                ],
+                "summary": "Eliminar un post",
+                "description": "Elimina un post específico perteneciente al usuario autenticado.",
+                "operationId": "deletePost",
+                "parameters": [
+                    {
+                        "name": "post",
+                        "in": "path",
+                        "description": "ID del post a eliminar",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Post eliminado exitosamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Prohibido (no es propietario)"
+                    },
+                    "404": {
+                        "description": "Post no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "StoreBlogRequest": {
+                "title": "Store Blog Request",
+                "description": "Request body for creating a new blog",
+                "required": [
+                    "name"
+                ],
+                "properties": {
+                    "name": {
+                        "description": "Form Request StoreBlogRequest API v1 - Validación para creación de blogs via API\n\nEsta clase maneja la validación y autorización para la creación de nuevos\nblogs a través de la API REST v1. Implementa reglas de validación específicas\npara metadatos básicos del blog y esquemas OpenAPI para documentación automática\nde la API con Swagger.\n\nFuncionalidades principales:\n- Validación de campos esenciales para blogs (nombre, descripción)\n- Autorización simplificada para usuarios autenticados\n- Esquema OpenAPI integrado para documentación Swagger\n- Validación de longitud de campos según límites de base de datos\n- Soporte para campos opcionales con nullable\n- Compatibilidad con endpoints REST estándar\n\nCaracterísticas técnicas:\n- Extiende FormRequest para validación automática\n- Utiliza atributos PHP 8 para esquemas OpenAPI\n- Campos opcionales con nullable para flexibilidad\n- Límites de longitud apropiados para base de datos\n- Integración con documentación Swagger automática\n- Compatibilidad con endpoints REST estándar\n\nCampos validados:\n- name: Nombre del blog (requerido, string, máximo 255 caracteres)\n- description: Descripción del blog (opcional, string, nullable)\n\nCampos automáticos (no validados):\n- created_at/updated_at: Timestamps automáticos de Eloquent\n- user_id: Asignado automáticamente del usuario autenticado\n\nCasos de uso:\n- Creación de blogs desde aplicaciones cliente\n- Validación de datos en endpoints API REST\n- Integración con sistemas externos de gestión de contenido\n- Documentación automática de API con Swagger\n- Configuración inicial de blogs via API",
+                        "type": "string",
+                        "maxLength": 255,
+                        "example": "My New Blog"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "Description of my new blog",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "StoreCategoryRequest": {
+                "title": "Store Category Request",
+                "description": "Request body for creating a new category",
+                "required": [
+                    "name",
+                    "slug"
+                ],
+                "properties": {
+                    "name": {
+                        "description": "Form Request StoreCategoryRequest API v1 - Validación para creación de categorías via API\n\nEsta clase maneja la validación y autorización para la creación de nuevas\ncategorías del blog a través de la API REST v1. Implementa reglas de validación\nespecíficas para categorías y esquemas OpenAPI para documentación automática\nde la API con Swagger.\n\nFuncionalidades principales:\n- Validación de campos esenciales para categorías (nombre, slug)\n- Verificación de unicidad de nombre y slug\n- Autorización simplificada para usuarios autenticados\n- Esquema OpenAPI integrado para documentación Swagger\n- Validación de longitud de campos según límites de base de datos\n- Prevención de duplicados mediante validación unique\n\nCaracterísticas técnicas:\n- Extiende FormRequest para validación automática\n- Utiliza atributos PHP 8 para esquemas OpenAPI\n- Validación de unicidad con Rule::unique()\n- Límites de longitud apropiados para base de datos\n- Integración con documentación Swagger automática\n- Compatibilidad con endpoints REST estándar\n\nCampos validados:\n- name: Nombre de la categoría (requerido, string, máximo 255 caracteres, único)\n- slug: Slug para URLs (requerido, string, máximo 255 caracteres, único)\n\nCampos automáticos (no validados):\n- created_at/updated_at: Timestamps automáticos de Eloquent\n\nCasos de uso:\n- Creación de categorías desde aplicaciones cliente\n- Validación de datos en endpoints API REST\n- Integración con sistemas externos de gestión de contenido\n- Documentación automática de API con Swagger\n- Gestión de taxonomía del blog via API",
+                        "type": "string",
+                        "maxLength": 255,
+                        "example": "Technology"
+                    },
+                    "slug": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "example": "technology"
+                    }
+                },
+                "type": "object"
+            },
+            "StoreCommentRequest": {
+                "title": "Store Comment Request",
+                "description": "Request body for creating a new comment",
+                "required": [
+                    "content"
+                ],
+                "properties": {
+                    "content": {
+                        "description": "The content of the comment",
+                        "type": "string",
+                        "example": "Great post!"
+                    }
+                },
+                "type": "object"
+            },
+            "StorePostRequest": {
+                "title": "Store Post Request",
+                "description": "Request body for creating a new post",
+                "required": [
+                    "title",
+                    "body"
+                ],
+                "properties": {
+                    "title": {
+                        "description": "Form Request StorePostRequest API v1 - Validación para creación de posts via API\n\nEsta clase maneja la validación y autorización para la creación de nuevos\nposts del blog a través de la API REST v1. Implementa reglas de validación\nespecíficas para posts y esquemas OpenAPI para documentación automática\nde la API con Swagger.\n\nFuncionalidades principales:\n- Validación de campos esenciales para posts (título, contenido)\n- Verificación de existencia de categorías mediante foreign key\n- Autorización simplificada para usuarios autenticados\n- Esquema OpenAPI integrado para documentación Swagger\n- Validación de longitud de campos según límites de base de datos\n- Soporte para campos opcionales con valores por defecto\n\nCaracterísticas técnicas:\n- Extiende FormRequest para validación automática\n- Utiliza atributos PHP 8 para esquemas OpenAPI\n- Validación de relaciones con exists rule\n- Campos opcionales con nullable para flexibilidad\n- Integración con documentación Swagger automática\n- Compatibilidad con endpoints REST estándar\n\nCampos validados:\n- title: Título del post (requerido, string, máximo 255 caracteres)\n- body: Contenido del post (requerido, string, sin límite específico)\n- category_id: ID de categoría (opcional, integer, debe existir en BD)\n\nCampos automáticos (no validados):\n- user_id: Asignado automáticamente del usuario autenticado\n- created_at/updated_at: Timestamps automáticos de Eloquent\n\nCasos de uso:\n- Creación de posts desde aplicaciones cliente\n- Validación de datos en endpoints API REST\n- Integración con sistemas externos de gestión de contenido\n- Documentación automática de API con Swagger\n- Importación de contenido con validación",
+                        "type": "string",
+                        "maxLength": 255,
+                        "example": "My First Blog Post"
+                    },
+                    "body": {
+                        "type": "string",
+                        "example": "This is the content of the post."
+                    },
+                    "category_id": {
+                        "description": "ID of the category",
+                        "type": "integer",
+                        "example": 1,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "UpdateBlogRequest": {
+                "title": "Update Blog Request",
+                "description": "Request body for updating blog configuration (only include fields to be updated)",
+                "properties": {
+                    "name": {
+                        "description": "Form Request UpdateBlogRequest API v1 - Validación para actualización de blogs via API\n\nEsta clase maneja la validación y autorización para la actualización de\nconfiguración de blogs a través de la API REST v1. Implementa reglas de\nvalidación específicas para actualizaciones parciales de metadatos del blog\ny esquemas OpenAPI para documentación automática.\n\nFuncionalidades principales:\n- Validación de actualización parcial con 'sometimes'\n- Validación de metadatos básicos del blog (nombre, descripción)\n- Autorización simplificada para usuarios autenticados\n- Esquema OpenAPI integrado para documentación Swagger\n- Validación de longitud de campos según límites de base de datos\n- Soporte para campos opcionales en actualizaciones\n\nCaracterísticas técnicas:\n- Extiende FormRequest para validación automática\n- Utiliza atributos PHP 8 para esquemas OpenAPI\n- Validación condicional con 'sometimes'\n- Campos opcionales con nullable para flexibilidad\n- Integración con documentación Swagger automática\n- Compatibilidad con endpoints REST estándar\n\nCampos validados:\n- name: Nombre del blog (opcional, string, máximo 255 caracteres)\n- description: Descripción del blog (opcional, string, nullable)\n\nValidación condicional:\n- Todos los campos son opcionales (sometimes) para permitir actualizaciones parciales\n- Si se proporciona un campo, debe cumplir todas las reglas de validación\n\nCasos de uso:\n- Actualización de configuración del blog desde aplicaciones cliente\n- Validación de datos en endpoints API REST PATCH/PUT\n- Integración con sistemas externos de gestión de contenido\n- Documentación automática de API con Swagger\n- Modificación de metadatos del blog via API",
+                        "type": "string",
+                        "maxLength": 255,
+                        "example": "My Updated Blog"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "Updated description of my blog",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "UpdateCategoryRequest": {
+                "title": "Update Category Request",
+                "description": "Request body for updating an existing category (only include fields to be updated)",
+                "properties": {
+                    "name": {
+                        "description": "Form Request UpdateCategoryRequest API v1 - Validación para actualización de categorías via API\n\nEsta clase maneja la validación y autorización para la actualización de\ncategorías existentes del blog a través de la API REST v1. Implementa reglas\nde validación específicas para actualizaciones parciales, verificación de\nunicidad excluyendo el registro actual y esquemas OpenAPI para documentación.\n\nFuncionalidades principales:\n- Validación de actualización parcial con 'sometimes'\n- Verificación de unicidad excluyendo categoría actual\n- Autorización simplificada para usuarios autenticados\n- Esquema OpenAPI integrado para documentación Swagger\n- Validación de longitud de campos según límites de base de datos\n- Prevención de duplicados con exclusión de registro actual\n\nCaracterísticas técnicas:\n- Extiende FormRequest para validación automática\n- Utiliza atributos PHP 8 para esquemas OpenAPI\n- Utiliza Rule::unique()->ignore() para exclusión\n- Validación condicional con 'sometimes'\n- Obtiene categoría desde parámetros de ruta\n- Integración con documentación Swagger automática\n\nCampos validados:\n- name: Nombre de la categoría (opcional, string, máximo 255 caracteres, único excluyendo actual)\n- slug: Slug para URLs (opcional, string, máximo 255 caracteres, único excluyendo actual)\n\nValidación condicional:\n- Todos los campos son opcionales (sometimes) para permitir actualizaciones parciales\n- Si se proporciona un campo, debe cumplir todas las reglas de validación\n\nCasos de uso:\n- Actualización de categorías desde aplicaciones cliente\n- Validación de datos en endpoints API REST PATCH/PUT\n- Integración con sistemas externos de gestión de contenido\n- Documentación automática de API con Swagger\n- Modificación parcial de categorías via API",
+                        "type": "string",
+                        "maxLength": 255,
+                        "example": "Updated Technology"
+                    },
+                    "slug": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "example": "updated-technology"
+                    }
+                },
+                "type": "object"
+            },
+            "UpdatePostRequest": {
+                "title": "Update Post Request",
+                "description": "Request body for updating an existing post (only include fields to be updated)",
+                "properties": {
+                    "title": {
+                        "description": "Form Request UpdatePostRequest API v1 - Validación para actualización de posts via API\n\nEsta clase maneja la validación y autorización para la actualización de\nposts existentes del blog a través de la API REST v1. Implementa reglas\nde validación específicas para actualizaciones parciales y esquemas OpenAPI\npara documentación automática de la API con Swagger.\n\nFuncionalidades principales:\n- Validación de actualización parcial con 'sometimes'\n- Verificación de existencia de categorías mediante foreign key\n- Autorización simplificada para usuarios autenticados\n- Esquema OpenAPI integrado para documentación Swagger\n- Validación de longitud de campos según límites de base de datos\n- Soporte para campos opcionales en actualizaciones\n\nCaracterísticas técnicas:\n- Extiende FormRequest para validación automática\n- Utiliza atributos PHP 8 para esquemas OpenAPI\n- Validación condicional con 'sometimes'\n- Validación de relaciones con exists rule\n- Campos opcionales con nullable para flexibilidad\n- Integración con documentación Swagger automática\n\nCampos validados:\n- title: Título del post (opcional, string, máximo 255 caracteres)\n- body: Contenido del post (opcional, string, sin límite específico)\n- category_id: ID de categoría (opcional, integer, debe existir en BD)\n\nValidación condicional:\n- Todos los campos son opcionales (sometimes) para permitir actualizaciones parciales\n- Si se proporciona un campo, debe cumplir todas las reglas de validación\n\nCasos de uso:\n- Actualización de posts desde aplicaciones cliente\n- Validación de datos en endpoints API REST PATCH/PUT\n- Integración con sistemas externos de gestión de contenido\n- Documentación automática de API con Swagger\n- Modificación parcial de posts via API",
+                        "type": "string",
+                        "maxLength": 255,
+                        "example": "Updated Post Title"
+                    },
+                    "body": {
+                        "type": "string",
+                        "example": "Updated content of the post."
+                    },
+                    "category_id": {
+                        "description": "ID of the category",
+                        "type": "integer",
+                        "example": 2,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "BlogCollection": {
+                "title": "Blog Collection",
+                "description": "A collection of blogs with pagination links and meta information.",
+                "properties": {
+                    "data": {
+                        "description": "List of blog resources",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BlogResource"
+                        }
+                    },
+                    "links": {
+                        "properties": {
+                            "first": {
+                                "type": "string",
+                                "format": "url",
+                                "example": "http://localhost/api/v1/blogs?page=1",
+                                "nullable": true
+                            },
+                            "last": {
+                                "type": "string",
+                                "format": "url",
+                                "example": "http://localhost/api/v1/blogs?page=3",
+                                "nullable": true
+                            },
+                            "prev": {
+                                "type": "string",
+                                "format": "url",
+                                "example": null,
+                                "nullable": true
+                            },
+                            "next": {
+                                "type": "string",
+                                "format": "url",
+                                "example": "http://localhost/api/v1/blogs?page=2",
+                                "nullable": true
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "meta": {
+                        "properties": {
+                            "current_page": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "from": {
+                                "type": "integer",
+                                "example": 1,
+                                "nullable": true
+                            },
+                            "last_page": {
+                                "type": "integer",
+                                "example": 3
+                            },
+                            "path": {
+                                "type": "string",
+                                "format": "url",
+                                "example": "http://localhost/api/v1/blogs"
+                            },
+                            "per_page": {
+                                "type": "integer",
+                                "example": 15
+                            },
+                            "to": {
+                                "type": "integer",
+                                "example": 15,
+                                "nullable": true
+                            },
+                            "total": {
+                                "type": "integer",
+                                "example": 42
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "BlogResource": {
+                "title": "Blog Resource",
+                "description": "Represents a single blog with its basic information",
+                "properties": {
+                    "id": {
+                        "description": "Resource BlogResource API v1 - Transformación de datos de blogs para API\n\nEsta clase transforma modelos Blog de Eloquent en representaciones JSON\nconsistentes para la API REST v1. Proporciona una capa de abstracción\nentre los modelos internos de blogs y la respuesta de la API, permitiendo\ncontrol granular sobre la exposición de datos y formateo consistente.\n\nFuncionalidades principales:\n- Transformación consistente de modelos Blog a JSON\n- Mapeo de campos internos a nombres de API (camelCase)\n- Formateo automático de timestamps ISO 8601\n- Esquema OpenAPI integrado para documentación Swagger\n- Estructura optimizada para respuestas de API REST\n- Preparado para expansión con metadatos adicionales\n\nCaracterísticas técnicas:\n- Extiende JsonResource de Laravel para funcionalidad estándar\n- Utiliza atributos PHP 8 para esquemas OpenAPI\n- Mapeo de campos snake_case a camelCase para consistencia\n- Formateo automático de fechas en ISO 8601\n- Integración con documentación Swagger automática\n- Estructura preparada para relaciones futuras\n\nCampos expuestos en la API:\n- id: Identificador único del blog (integer)\n- name: Nombre del blog (string)\n- description: Descripción del blog (string, nullable)\n- createdAt: Fecha de creación (ISO 8601)\n- updatedAt: Fecha de última actualización (ISO 8601)\n\nCasos de uso:\n- Respuestas de endpoints GET /blogs/{id}\n- Transformación en colecciones de blogs\n- Respuestas de creación y actualización de blogs\n- Documentación automática de API con Swagger\n- Consistencia en formato de respuestas JSON",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "My Tech Blog"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "A blog about technology and programming",
+                        "nullable": true
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-01T12:00:00Z"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-02T15:30:00Z"
+                    }
+                },
+                "type": "object"
+            },
+            "CategoryCollection": {
+                "title": "Category Collection",
+                "description": "A collection of categories with pagination links and meta information.",
+                "properties": {
+                    "data": {
+                        "description": "List of category resources",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CategoryResource"
+                        }
+                    },
+                    "links": {
+                        "properties": {
+                            "first": {
+                                "type": "string",
+                                "format": "url",
+                                "example": "http://localhost/api/v1/categories?page=1",
+                                "nullable": true
+                            },
+                            "last": {
+                                "type": "string",
+                                "format": "url",
+                                "example": "http://localhost/api/v1/categories?page=2",
+                                "nullable": true
+                            },
+                            "prev": {
+                                "type": "string",
+                                "format": "url",
+                                "example": null,
+                                "nullable": true
+                            },
+                            "next": {
+                                "type": "string",
+                                "format": "url",
+                                "example": "http://localhost/api/v1/categories?page=2",
+                                "nullable": true
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "meta": {
+                        "properties": {
+                            "current_page": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "from": {
+                                "type": "integer",
+                                "example": 1,
+                                "nullable": true
+                            },
+                            "last_page": {
+                                "type": "integer",
+                                "example": 2
+                            },
+                            "path": {
+                                "type": "string",
+                                "format": "url",
+                                "example": "http://localhost/api/v1/categories"
+                            },
+                            "per_page": {
+                                "type": "integer",
+                                "example": 15
+                            },
+                            "to": {
+                                "type": "integer",
+                                "example": 15,
+                                "nullable": true
+                            },
+                            "total": {
+                                "type": "integer",
+                                "example": 25
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "CategoryResource": {
+                "title": "Category Resource",
+                "description": "Represents a single category for organizing blog content",
+                "properties": {
+                    "id": {
+                        "description": "Resource CategoryResource API v1 - Transformación de datos de categorías para API\n\nEsta clase transforma modelos Category de Eloquent en representaciones JSON\nconsistentes para la API REST v1. Proporciona una capa de abstracción\nentre los modelos internos de categorías y la respuesta de la API, permitiendo\ncontrol granular sobre la exposición de datos y formateo consistente.\n\nFuncionalidades principales:\n- Transformación consistente de modelos Category a JSON\n- Mapeo de campos internos a nombres de API (camelCase)\n- Formateo automático de timestamps ISO 8601\n- Esquema OpenAPI integrado para documentación Swagger\n- Estructura optimizada para respuestas de API REST\n- Preparado para expansión con relaciones de posts\n\nCaracterísticas técnicas:\n- Extiende JsonResource de Laravel para funcionalidad estándar\n- Utiliza atributos PHP 8 para esquemas OpenAPI\n- Mapeo de campos snake_case a camelCase para consistencia\n- Formateo automático de fechas en ISO 8601\n- Integración con documentación Swagger automática\n- Estructura preparada para carga condicional de relaciones\n\nCampos expuestos en la API:\n- id: Identificador único de la categoría (integer)\n- name: Nombre de la categoría (string)\n- slug: Slug para URLs amigables (string)\n- createdAt: Fecha de creación (ISO 8601)\n- updatedAt: Fecha de última actualización (ISO 8601)\n\nCasos de uso:\n- Respuestas de endpoints GET /categories/{id}\n- Transformación en colecciones de categorías\n- Respuestas de creación y actualización de categorías\n- Documentación automática de API con Swagger\n- Consistencia en formato de respuestas JSON\n- Navegación y filtrado de contenido por categorías",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Technology"
+                    },
+                    "slug": {
+                        "type": "string",
+                        "example": "technology"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-01T12:00:00Z"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-02T15:30:00Z"
+                    }
+                },
+                "type": "object"
+            },
+            "CommentCollection": {
+                "title": "Comment Collection",
+                "description": "A collection of comments with pagination links and meta information.",
+                "properties": {
+                    "data": {
+                        "description": "Collection CommentCollection API v1 - Colección de recursos de comentarios para API\n\nEsta clase maneja colecciones de recursos CommentResource para la API REST v1.\nProporciona una estructura consistente para respuestas de múltiples comentarios\nincluyendo metadatos de paginación, enlaces de navegación y información\nde la colección siguiendo estándares REST.\n\nFuncionalidades principales:\n- Colección paginada de recursos CommentResource\n- Metadatos de paginación automáticos (Laravel)\n- Enlaces de navegación (first, last, prev, next)\n- Esquema OpenAPI integrado para documentación Swagger\n- Estructura consistente para respuestas de colecciones\n- Soporte para filtrado y ordenamiento futuro\n- Integración con endpoints de posts anidados\n\nCaracterísticas técnicas:\n- Extiende ResourceCollection de Laravel\n- Utiliza atributos PHP 8 para esquemas OpenAPI\n- Especifica CommentResource como tipo de recurso coleccionado\n- Hereda funcionalidad de paginación de Laravel\n- Integración con documentación Swagger automática\n- Estructura preparada para customización futura\n- Soporte para rutas anidadas (/posts/{post}/comments)\n\nEstructura de respuesta:\n- data: Array de CommentResource transformados\n- links: Enlaces de navegación de paginación\n- meta: Metadatos de paginación (current_page, total, etc.)\n\nCasos de uso:\n- Respuestas de endpoints GET /posts/{post}/comments\n- Listados paginados de comentarios de un post\n- Navegación entre páginas de comentarios\n- Documentación automática de API con Swagger\n- Consistencia en formato de colecciones JSON\n- Sistemas de discusión y feedback",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommentResource"
+                        }
+                    },
+                    "links": {
+                        "properties": {
+                            "first": {
+                                "type": "string",
+                                "format": "url",
+                                "example": "http://localhost/api/v1/posts/1/comments?page=1",
+                                "nullable": true
+                            },
+                            "last": {
+                                "type": "string",
+                                "format": "url",
+                                "example": "http://localhost/api/v1/posts/1/comments?page=3",
+                                "nullable": true
+                            },
+                            "prev": {
+                                "type": "string",
+                                "format": "url",
+                                "example": null,
+                                "nullable": true
+                            },
+                            "next": {
+                                "type": "string",
+                                "format": "url",
+                                "example": "http://localhost/api/v1/posts/1/comments?page=2",
+                                "nullable": true
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "meta": {
+                        "properties": {
+                            "current_page": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "from": {
+                                "type": "integer",
+                                "example": 1,
+                                "nullable": true
+                            },
+                            "last_page": {
+                                "type": "integer",
+                                "example": 3
+                            },
+                            "path": {
+                                "type": "string",
+                                "format": "url",
+                                "example": "http://localhost/api/v1/posts/1/comments"
+                            },
+                            "per_page": {
+                                "type": "integer",
+                                "example": 15
+                            },
+                            "to": {
+                                "type": "integer",
+                                "example": 15,
+                                "nullable": true
+                            },
+                            "total": {
+                                "type": "integer",
+                                "example": 42
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "CommentResource": {
+                "title": "Comment Resource",
+                "description": "Represents a single comment on a post",
+                "properties": {
+                    "id": {
+                        "description": "Resource CommentResource API v1 - Transformación de datos de comentarios para API\n\nEsta clase transforma modelos Comment de Eloquent en representaciones JSON\nconsistentes para la API REST v1. Proporciona una capa de abstracción\nentre los modelos internos de comentarios y la respuesta de la API,\npermitiendo control granular sobre la exposición de datos.\n\nFuncionalidades principales:\n- Transformación consistente de modelos Comment a JSON\n- Mapeo de campos internos a nombres de API (user_id -> userId)\n- Formateo automático de timestamps ISO 8601\n- Esquema OpenAPI integrado para documentación Swagger\n- Preparación para carga condicional de relaciones usuario\n- Estructura optimizada para respuestas de API REST\n\nCaracterísticas técnicas:\n- Extiende JsonResource de Laravel para funcionalidad estándar\n- Utiliza atributos PHP 8 para esquemas OpenAPI\n- Mapeo de campos snake_case a camelCase para consistencia\n- Formateo automático de fechas en ISO 8601\n- Integración con documentación Swagger automática\n- Preparado para expansión con relaciones usuario\n\nCampos expuestos en la API:\n- id: Identificador único del comentario (integer)\n- body: Contenido del comentario (string)\n- userId: ID del usuario autor (integer, mapeado desde user_id)\n- postId: ID del post relacionado (integer, mapeado desde post_id)\n- createdAt: Fecha de creación (ISO 8601)\n- updatedAt: Fecha de última actualización (ISO 8601)\n\nCasos de uso:\n- Respuestas de endpoints GET /posts/{post}/comments\n- Transformación en colecciones de comentarios\n- Respuestas de creación y actualización de comentarios\n- Documentación automática de API con Swagger\n- Consistencia en formato de respuestas JSON",
+                        "type": "integer",
+                        "example": 101
+                    },
+                    "body": {
+                        "type": "string",
+                        "example": "This is a insightful comment!"
+                    },
+                    "userId": {
+                        "description": "ID of the user who wrote the comment",
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "postId": {
+                        "description": "ID of the post this comment belongs to",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-03T10:00:00Z"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-03T11:20:00Z"
+                    }
+                },
+                "type": "object"
+            },
+            "PostCollection": {
+                "title": "Post Collection",
+                "description": "A collection of posts with pagination links and meta information.",
+                "properties": {
+                    "data": {
+                        "description": "List of post resources",
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "description": "Collection PostCollection API v1 - Colección de recursos de posts para API\n\nEsta clase maneja colecciones de recursos PostResource para la API REST v1.\nProporciona una estructura consistente para respuestas de múltiples posts\nincluyendo metadatos de paginación, enlaces de navegación y información\nde la colección siguiendo estándares REST.\n\nFuncionalidades principales:\n- Colección paginada de recursos PostResource\n- Metadatos de paginación automáticos (Laravel)\n- Enlaces de navegación (first, last, prev, next)\n- Esquema OpenAPI integrado para documentación Swagger\n- Estructura consistente para respuestas de colecciones\n- Soporte para filtrado y ordenamiento futuro\n- Carga condicional de relaciones (comentarios)\n\nCaracterísticas técnicas:\n- Extiende ResourceCollection de Laravel\n- Utiliza atributos PHP 8 para esquemas OpenAPI\n- Especifica PostResource como tipo de recurso coleccionado\n- Hereda funcionalidad de paginación de Laravel\n- Integración con documentación Swagger automática\n- Estructura preparada para customización futura\n- Soporte para eager loading de relaciones\n\nEstructura de respuesta:\n- data: Array de PostResource transformados\n- links: Enlaces de navegación de paginación\n- meta: Metadatos de paginación (current_page, total, etc.)\n\nCasos de uso:\n- Respuestas de endpoints GET /posts\n- Listados paginados de posts del blog\n- Navegación entre páginas de posts\n- Documentación automática de API con Swagger\n- Consistencia en formato de colecciones JSON\n- Feeds de contenido para aplicaciones cliente",
+                                    "type": "integer",
+                                    "example": 1
+                                },
+                                "title": {
+                                    "type": "string",
+                                    "example": "Understanding Laravel Resources"
+                                },
+                                "body": {
+                                    "type": "string",
+                                    "example": "The main content of the post..."
+                                },
+                                "createdAt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "example": "2024-01-01T12:00:00Z"
+                                },
+                                "updatedAt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "example": "2024-01-02T15:30:00Z"
+                                },
+                                "comments": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/CommentResource"
+                                    },
+                                    "nullable": true
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "links": {
+                        "properties": {
+                            "first": {
+                                "type": "string",
+                                "format": "url",
+                                "example": "http://localhost/api/v1/posts?page=1",
+                                "nullable": true
+                            },
+                            "last": {
+                                "type": "string",
+                                "format": "url",
+                                "example": "http://localhost/api/v1/posts?page=5",
+                                "nullable": true
+                            },
+                            "prev": {
+                                "type": "string",
+                                "format": "url",
+                                "example": null,
+                                "nullable": true
+                            },
+                            "next": {
+                                "type": "string",
+                                "format": "url",
+                                "example": "http://localhost/api/v1/posts?page=2",
+                                "nullable": true
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "meta": {
+                        "properties": {
+                            "current_page": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "from": {
+                                "type": "integer",
+                                "example": 1,
+                                "nullable": true
+                            },
+                            "last_page": {
+                                "type": "integer",
+                                "example": 5
+                            },
+                            "path": {
+                                "type": "string",
+                                "format": "url",
+                                "example": "http://localhost/api/v1/posts"
+                            },
+                            "per_page": {
+                                "type": "integer",
+                                "example": 15
+                            },
+                            "to": {
+                                "type": "integer",
+                                "example": 15,
+                                "nullable": true
+                            },
+                            "total": {
+                                "type": "integer",
+                                "example": 75
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "PostResource": {
+                "title": "Post Resource",
+                "description": "Represents a single blog post",
+                "properties": {
+                    "id": {
+                        "description": "Resource PostResource API v1 - Transformación de datos de posts para API\n\nEsta clase transforma modelos Post de Eloquent en representaciones JSON\nconsistentes para la API REST v1. Proporciona una capa de abstracción\nentre los modelos internos y la respuesta de la API, permitiendo control\ngranular sobre qué datos se exponen y cómo se formatean.\n\nFuncionalidades principales:\n- Transformación consistente de modelos Post a JSON\n- Mapeo de campos internos a nombres de API (content -> body)\n- Carga condicional de relaciones (whenLoaded)\n- Esquema OpenAPI integrado para documentación Swagger\n- Formateo automático de timestamps ISO 8601\n- Soporte para relaciones anidadas (comentarios)\n\nCaracterísticas técnicas:\n- Extiende JsonResource de Laravel para funcionalidad estándar\n- Utiliza atributos PHP 8 para esquemas OpenAPI\n- Implementa carga condicional para optimización de consultas\n- Mapeo de campos para consistencia de API\n- Formateo automático de fechas en ISO 8601\n- Integración con documentación Swagger automática\n\nCampos expuestos en la API:\n- id: Identificador único del post (integer)\n- title: Título del post (string)\n- body: Contenido del post (mapeado desde content)\n- createdAt: Fecha de creación (ISO 8601)\n- updatedAt: Fecha de última actualización (ISO 8601)\n- comments: Comentarios relacionados (array, carga condicional)\n\nCasos de uso:\n- Respuestas de endpoints GET /posts/{id}\n- Transformación en colecciones de posts\n- Respuestas de creación y actualización de posts\n- Documentación automática de API con Swagger\n- Consistencia en formato de respuestas JSON",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "Understanding Laravel Resources"
+                    },
+                    "body": {
+                        "type": "string",
+                        "example": "The main content of the post..."
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-01T12:00:00Z"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-02T15:30:00Z"
+                    },
+                    "comments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommentResource"
+                        },
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "Introduce tu token de autenticación (sin 'Bearer')",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Posts",
+            "description": "Endpoints de API para Posts"
+        },
+        {
+            "name": "Comments",
+            "description": "Endpoints de API para gestionar comentarios en posts"
+        }
+    ]
+}

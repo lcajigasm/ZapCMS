@@ -1,0 +1,26 @@
+{
+    "name": "zapCMS",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "npm run copy:tinymce && vite build",
+        "dev": "npm run copy:tinymce && vite",
+        "copy:tinymce": "php artisan copy:tinymce",
+        "postinstall": "npm run copy:tinymce || echo 'TinyMCE copy failed, run manually: php artisan copy:tinymce'"
+    },
+    "devDependencies": {
+        "@tailwindcss/forms": "^0.5.7",
+        "@tailwindcss/vite": "^4.0.0",
+        "alpinejs": "^3.13.3",
+        "autoprefixer": "^10.4.16",
+        "axios": "^1.8.2",
+        "concurrently": "^9.0.1",
+        "laravel-vite-plugin": "^1.2.0",
+        "postcss": "^8.4.31",
+        "tailwindcss": "^3.4.1",
+        "vite": "^6.2.4"
+    },
+    "dependencies": {
+        "tinymce": "^7.8.0"
+    }
+}

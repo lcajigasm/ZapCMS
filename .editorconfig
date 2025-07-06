@@ -1,0 +1,67 @@
+# ============================================================================
+# Configuración EditorConfig - Estándares de codificación para ZapCMS
+# ============================================================================
+#
+# Este archivo define configuraciones de editor consistentes para todos los
+# desarrolladores del proyecto, independientemente del IDE o editor utilizado.
+# EditorConfig ayuda a mantener estilos de codificación uniformes en el equipo.
+#
+# Funcionalidades configuradas:
+# - Codificación de caracteres UTF-8 para soporte internacional
+# - Terminaciones de línea Unix (LF) para compatibilidad cross-platform
+# - Indentación con espacios para consistencia visual
+# - Limpieza automática de espacios en blanco al final de líneas
+# - Inserción automática de nueva línea al final de archivos
+# - Configuraciones específicas por tipo de archivo
+#
+# Características técnicas:
+# - Configuración raíz para evitar herencia de directorios padre
+# - Patrones glob para aplicar reglas a tipos de archivo específicos
+# - Soporte para múltiples tipos de archivo del proyecto
+# - Configuraciones optimizadas para desarrollo web
+# - Compatibilidad con la mayoría de editores modernos
+#
+# Tipos de archivo configurados:
+# - Archivos generales: PHP, JavaScript, CSS, HTML, etc.
+# - Archivos Markdown: Preservan espacios en blanco al final
+# - Archivos YAML: Indentación de 2 espacios (estándar YAML)
+# - Docker Compose: Indentación de 4 espacios para legibilidad
+#
+# Beneficios:
+# - Consistencia de código entre desarrolladores
+# - Reducción de conflictos en control de versiones
+# - Mejor legibilidad y mantenimiento del código
+# - Configuración automática en editores compatibles
+# - Estándares profesionales de desarrollo
+#
+# Editores compatibles:
+# - Visual Studio Code, PhpStorm, Sublime Text, Atom, Vim, Emacs
+# - La mayoría de IDEs modernos soportan EditorConfig nativamente
+#
+# @author Luis Cajigas
+# @version 1.0
+# ============================================================================
+
+# Marcar como archivo raíz para evitar búsqueda en directorios padre
+root = true
+
+# Configuración por defecto para todos los archivos
+[*]
+charset = utf-8                    # Codificación UTF-8 para soporte internacional
+end_of_line = lf                   # Terminaciones de línea Unix (LF) para compatibilidad
+indent_size = 4                    # Indentación de 4 espacios para legibilidad
+indent_style = space               # Usar espacios en lugar de tabs para consistencia
+insert_final_newline = true        # Insertar nueva línea al final del archivo
+trim_trailing_whitespace = true    # Eliminar espacios en blanco al final de líneas
+
+# Configuración específica para archivos Markdown
+[*.md]
+trim_trailing_whitespace = false   # Preservar espacios en blanco (pueden ser significativos)
+
+# Configuración específica para archivos YAML
+[*.{yml,yaml}]
+indent_size = 2                    # Indentación de 2 espacios (estándar YAML)
+
+# Configuración específica para Docker Compose
+[docker-compose.yml]
+indent_size = 4                    # Indentación de 4 espacios para mejor legibilidad

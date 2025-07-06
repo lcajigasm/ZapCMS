@@ -1,0 +1,68 @@
+# ============================================================================
+# Configuración Git Ignore - Exclusiones de control de versiones para ZapCMS
+# ============================================================================
+#
+# Este archivo especifica qué archivos y directorios deben ser ignorados por Git,
+# evitando que se incluyan en el control de versiones. Incluye archivos temporales,
+# dependencias, configuraciones locales y archivos generados automáticamente.
+#
+# Categorías de exclusiones:
+# - Dependencias y paquetes de terceros
+# - Archivos de configuración sensibles
+# - Archivos temporales y de caché
+# - Configuraciones específicas del entorno
+# - Archivos generados por herramientas de desarrollo
+# - Configuraciones de IDEs y editores
+#
+# Beneficios:
+# - Mantiene el repositorio limpio y enfocado en código fuente
+# - Evita conflictos con configuraciones locales
+# - Protege información sensible como credenciales
+# - Reduce el tamaño del repositorio
+# - Mejora el rendimiento de operaciones Git
+#
+# @author Luis Cajigas
+# @version 1.0
+# ============================================================================
+
+# Archivos de caché y temporales de testing
+/.phpunit.cache              # Caché de PHPUnit para tests
+.phpunit.result.cache        # Resultados de tests de PHPUnit
+
+# Dependencias y paquetes de terceros
+/node_modules                # Dependencias de Node.js/npm
+/vendor                      # Dependencias de Composer/PHP
+
+# Archivos generados por build tools
+/public/build                # Assets compilados por Vite
+/public/hot                  # Archivo de hot reload de Vite
+/public/storage              # Enlace simbólico al storage
+
+# Archivos de configuración sensibles
+.env                         # Variables de entorno principales
+.env.backup                  # Backup de variables de entorno
+.env.production              # Variables de entorno de producción
+.env.cookies                 # Variables de entorno para configuración de cookies
+/storage/*.key               # Claves de encriptación y certificados
+/auth.json                   # Credenciales de autenticación de Composer
+
+# Archivos de herramientas de desarrollo
+/storage/pail                # Logs de Laravel Pail
+.phpactor.json               # Configuración de PHPActor
+npm-debug.log                # Logs de debug de npm
+yarn-error.log               # Logs de error de Yarn
+
+# Configuraciones de entornos de desarrollo
+Homestead.json               # Configuración de Laravel Homestead
+Homestead.yaml               # Configuración alternativa de Homestead
+
+# Configuraciones específicas de IDEs y editores
+/.fleet                      # Configuración de JetBrains Fleet
+/.idea                       # Configuración de PhpStorm/IntelliJ IDEA
+/.nova                       # Configuración de Nova (macOS)
+/.vscode                     # Configuración de Visual Studio Code
+/.zed                        # Configuración de Zed editor
+
+# Archivos de documentación temporal
+project-docs.md              # Documentación temporal del proyecto
+node_modules

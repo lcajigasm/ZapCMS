@@ -1,0 +1,269 @@
+/* ============================================================================
+ * Archivo de Estilos Principal - ZapCMS
+ * ============================================================================
+ *
+ * Este archivo contiene todos los estilos CSS personalizados del ZapCMS.
+ * Utiliza Tailwind CSS como framework base y define componentes reutilizables,
+ * utilidades personalizadas y estilos específicos para la interfaz del CMS.
+ *
+ * Funcionalidades principales:
+ * - Sistema de componentes reutilizables con Tailwind CSS
+ * - Soporte completo para modo oscuro (dark mode)
+ * - Estilos de navegación y menús desplegables
+ * - Componentes de formularios y validación
+ * - Tablas de datos responsivas
+ * - Tarjetas y contenedores de información
+ * - Botones y controles de interfaz
+ * - Barras de progreso y elementos visuales
+ * - Utilidades personalizadas y helpers
+ *
+ * Características técnicas:
+ * - Basado en Tailwind CSS con directivas @apply
+ * - Soporte nativo para modo oscuro
+ * - Transiciones y animaciones suaves
+ * - Diseño responsivo y accesible
+ * - Componentes modulares y reutilizables
+ * - Paleta de colores consistente (indigo como primario)
+ * - Tipografía escalable y legible
+ *
+ * Estructura del archivo:
+ * 1. Importaciones de Tailwind CSS
+ * 2. Estilos generales y transiciones
+ * 3. Componentes de navegación
+ * 4. Tarjetas y contenedores
+ * 5. Tablas de datos
+ * 6. Botones y controles
+ * 7. Formularios y validación
+ * 8. Componentes varios
+ * 9. Componentes específicos
+ * 10. Utilidades personalizadas
+ *
+ * Convenciones de nomenclatura:
+ * - Clases con prefijos semánticos (nav-, btn-, form-, etc.)
+ * - Estados con sufijos (-active, -open, -error)
+ * - Variantes con guiones (-primary, -secondary)
+ * - Utilidades con nombres descriptivos
+ *
+ * Compatibilidad:
+ * - Navegadores modernos con soporte CSS Grid/Flexbox
+ * - Soporte para prefers-color-scheme (modo oscuro)
+ * - Responsive design para móviles y tablets
+ * - Accesibilidad con focus states y ARIA
+ *
+ * Casos de uso:
+ * - Interfaz administrativa del CMS
+ * - Páginas públicas del blog
+ * - Formularios de gestión de contenido
+ * - Dashboards y métricas
+ * - Componentes de navegación
+ * - Elementos de feedback y notificaciones
+ *
+ * @author Luis Cajigas
+ * @version 1.0
+ * @framework Tailwind CSS
+ * @compatibility Modern browsers, responsive design
+ * ============================================================================
+ */
+
+/* 
+ * NOTA IMPORTANTE SOBRE TAILWIND CSS
+ * 
+ * Este archivo utiliza directivas específicas de Tailwind CSS como @apply
+ * Los linters de CSS estándar pueden marcarlas como desconocidas, pero son 
+ * correctamente procesadas por el compilador de Tailwind durante el build.
+ * 
+ * Las directivas @apply permiten extraer utilidades de Tailwind en clases
+ * personalizadas, manteniendo la consistencia del sistema de diseño.
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== ESTILOS GENERALES ===== */
+
+/* Transiciones */
+.transition-default {
+    @apply transition-all duration-200 ease-in-out;
+}
+
+/* ===== NAVEGACIÓN ===== */
+
+/* Enlaces de navegación */
+.nav-link {
+    @apply flex items-center px-3 pt-1 pb-3 text-sm font-medium leading-5 text-gray-500 dark:text-gray-400 
+           hover:text-gray-700 dark:hover:text-gray-300 focus:outline-none transition-default;
+}
+
+/* Enlace activo */
+.nav-link-active {
+    @apply relative after:absolute after:left-0 after:bottom-[-8px] after:w-full after:h-0.5 
+           after:bg-indigo-500 dark:after:bg-indigo-300 text-gray-900 dark:text-gray-100;
+}
+
+/* Menú desplegable */
+.dropdown-menu {
+    @apply absolute z-50 mt-2 w-48 rounded-md shadow-lg origin-top-right right-0 
+           transition-default opacity-0 scale-95 pointer-events-none;
+}
+
+.dropdown-menu-open {
+    @apply opacity-100 scale-100 pointer-events-auto;
+}
+
+.dropdown-item {
+    @apply block px-4 py-2 text-sm leading-5 text-gray-800 dark:text-gray-200 
+           hover:bg-indigo-50 dark:hover:bg-indigo-800 hover:text-indigo-700 dark:hover:text-indigo-100 
+           focus:outline-none focus:bg-indigo-50 dark:focus:bg-indigo-900 transition-default;
+}
+
+.dropdown-item-active {
+    @apply bg-indigo-50 dark:bg-indigo-600 text-indigo-700 dark:text-white 
+           font-medium border-l-4 border-indigo-300 dark:border-yellow-400;
+}
+
+/* ===== TARJETAS Y CONTENEDORES ===== */
+
+/* Tarjeta básica */
+.card {
+    @apply bg-white dark:bg-gray-800 overflow-hidden shadow-sm rounded-lg;
+}
+
+/* Tarjeta de estadísticas */
+.stats-card {
+    @apply card p-6 flex flex-col items-center;
+}
+
+.stats-title {
+    @apply text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4;
+}
+
+.stats-value {
+    @apply text-3xl font-bold text-indigo-600 dark:text-indigo-400;
+}
+
+/* ===== TABLAS ===== */
+
+/* Tabla de datos */
+.data-table {
+    @apply min-w-full divide-y divide-gray-200 dark:divide-gray-700;
+}
+
+.data-table thead {
+    @apply bg-gray-50 dark:bg-gray-700;
+}
+
+.data-table th {
+    @apply px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider;
+}
+
+.data-table tbody {
+    @apply bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700;
+}
+
+.data-table td {
+    @apply px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-200;
+}
+
+.table-cell {
+    @apply px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300;
+}
+
+/* ===== BOTONES Y CONTROLES ===== */
+
+/* Botón primario */
+.btn {
+    @apply inline-flex items-center justify-center px-4 py-2 rounded-md font-medium text-sm transition-default 
+           focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-gray-800;
+}
+
+.btn-primary {
+    @apply btn bg-indigo-600 text-white hover:bg-indigo-700 focus:ring-indigo-500 
+           border border-transparent font-semibold uppercase tracking-widest;
+}
+
+.btn-secondary {
+    @apply btn bg-white text-gray-700 hover:bg-gray-50 focus:ring-gray-500 
+           border border-gray-300 shadow-sm;
+}
+
+/* ===== FORMULARIOS ===== */
+
+/* Inputs */
+.form-input {
+    @apply mt-1 block w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-500 
+           focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 
+           dark:text-white dark:focus:ring-indigo-600 dark:focus:border-indigo-500;
+}
+
+/* Labels */
+.form-label {
+    @apply block text-sm font-medium text-gray-700 dark:text-gray-300;
+}
+
+/* Errores */
+.form-error {
+    @apply mt-2 text-sm text-red-600 dark:text-red-400;
+}
+
+/* ===== COMPONENTES ESPECIALES ===== */
+
+/* Barra de progreso */
+.progress-bar {
+    @apply w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2;
+}
+
+.progress-bar-fill {
+    @apply bg-indigo-600 dark:bg-indigo-500 h-2 rounded-full transition-all duration-300;
+}
+
+/* Tipo de dispositivo */
+.device-type {
+    @apply inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-600 dark:text-gray-200;
+}
+
+/* Sin datos */
+.no-data {
+    @apply text-center py-8 text-gray-500 dark:text-gray-400;
+}
+
+/* Banner de consentimiento de cookies */
+/* Los estilos del banner se definen directamente en el componente cookie-consent.blade.php */
+
+/* ===== UTILIDADES PERSONALIZADAS ===== */
+
+/* Ancho mínimo personalizado */
+.min-w-220 {
+    min-width: 220px;
+}
+
+/* Modos de mezcla */
+.blend-hard-light {
+    mix-blend-mode: hard-light;
+}
+
+.blend-plus-darker {
+    mix-blend-mode: plus-darker;
+}
+
+/* Badge de éxito */
+.badge-success {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-200;
+}
+
+/* Truncar texto a 2 líneas */
+.truncate-2-lines {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Sombra personalizada para tarjetas */
+.shadow-card {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.dark .shadow-card {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+}
